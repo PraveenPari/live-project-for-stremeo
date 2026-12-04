@@ -14,11 +14,19 @@ on:
         options:
         - facebook
         - instagram
+      diag:
+        description: 'Diagnostic mode (check only, writes diagnostics.txt, NO streaming)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
 
 jobs:
   check-and-stream:
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v3
@@ -62,8 +70,31 @@ jobs:
         fi
 
     - name: Run Auto Streamer
+      if: ${{ inputs.diag != true }}
       env:
         YOUTUBE_URL: ${{ secrets.YOUTUBE_URL }}
         FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
       run: |
         python autostream.py
+
+    - name: Diagnostic check only (no streaming)
+      if: ${{ inputs.diag == true }}
+      env:
+        YOUTUBE_URL: ${{ secrets.YOUTUBE_URL }}
+        DRY_RUN: '1'
+      run: |
+        set +e
+        {
+          echo "===== DIAGNOSTIC $(date -u '+%Y-%m-%d %H:%M:%S UTC') ====="
+          echo "YOUTUBE_URL secret: $([ -n "$YOUTUBE_URL" ] && echo SET || echo MISSING)"
+          echo "FB_STREAM_KEY secret: $([ -n "${{ secrets.FB_STREAM_KEY }}" ] && echo SET || echo MISSING)"
+          if [ -f cookies.txt ]; then echo "cookies.txt present: yes ($(wc -c < cookies.txt) bytes)"; else echo "cookies.txt present: no"; fi
+          echo "--- autostream.py in DRY_RUN mode (check only) ---"
+          DRY_RUN=1 YOUTUBE_URL="$YOUTUBE_URL" python autostream.py
+          echo "autostream exit code: $?"
+        } > diagnostics.txt 2>&1
+        git config user.name "diag-bot"
+        git config user.email "diag@users.noreply.github.com"
+        git add diagnostics.txt
+        git commit -m "diag: availability check report [skip ci]"
+        git push origin HEAD:$GITHUB_REF_NAME

@@ -103,6 +103,11 @@ def main():
             time.sleep(retry_delay)
 
     if video_ok:
+        # DRY_RUN=1 stops here: check only, never starts an actual broadcast
+        if os.getenv('DRY_RUN') == '1':
+            print("\nDRY RUN enabled — availability check passed. Streaming SKIPPED.")
+            return
+
         print("\nStarting stream to Facebook...")
 
         # Call stream_facebook.py to pipe yt-dlp -> ffmpeg -> Facebook
