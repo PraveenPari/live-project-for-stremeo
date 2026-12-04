@@ -1,0 +1,49 @@
+===== DIAGNOSTIC 2026-12-04 06:50:53 UTC =====
+YOUTUBE_URL secret: MISSING
+FB_STREAM_KEY secret: SET
+cookies.txt present: yes (962 bytes)
+--- autostream.py in DRY_RUN mode (check only) ---
+Starting stream check at 2026-12-04 06:50:53.821580
+Loaded config from /home/runner/work/live-project-for-stremeo/live-project-for-stremeo/config.json
+YouTube URL: https://www.youtube.com/watch?v=GdA_Zg8Gzmw
+Stream Key: rtmps://live-api-s.facebook.co...
+
+Attempt 1/3...
+Checking video availability: https://www.youtube.com/watch?v=GdA_Zg8Gzmw
+  Using cookies.txt (962 bytes)
+  Running: yt-dlp --js-runtimes node --dump-json --no-download...
+  yt-dlp error (full):
+Deprecated Feature: Support for Python version 3.10 has been deprecated. Please update to Python 3.11 or above
+WARNING: [youtube] unable to extract yt initial data; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+WARNING: [youtube] Incomplete data received in embedded initial data; re-fetching using API.
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] GdA_Zg8Gzmw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+Waiting 30s before retry...
+
+Attempt 2/3...
+Checking video availability: https://www.youtube.com/watch?v=GdA_Zg8Gzmw
+  Using cookies.txt (884 bytes)
+  Running: yt-dlp --js-runtimes node --dump-json --no-download...
+  yt-dlp error (full):
+Deprecated Feature: Support for Python version 3.10 has been deprecated. Please update to Python 3.11 or above
+WARNING: [youtube] unable to extract yt initial data; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+WARNING: [youtube] Incomplete data received in embedded initial data; re-fetching using API.
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] GdA_Zg8Gzmw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+Waiting 30s before retry...
+
+Attempt 3/3...
+Checking video availability: https://www.youtube.com/watch?v=GdA_Zg8Gzmw
+  Using cookies.txt (884 bytes)
+  Running: yt-dlp --js-runtimes node --dump-json --no-download...
+  yt-dlp error (full):
+Deprecated Feature: Support for Python version 3.10 has been deprecated. Please update to Python 3.11 or above
+WARNING: [youtube] unable to extract yt initial data; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+WARNING: [youtube] Incomplete data received in embedded initial data; re-fetching using API.
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] GdA_Zg8Gzmw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+Video is not available after all retries. Exiting.
+autostream exit code: 1
