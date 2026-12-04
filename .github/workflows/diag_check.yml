@@ -1,0 +1,83 @@
+name: Diagnostic Check (no streaming)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.ref_name }}
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        python -m pip install --upgrade pip
+        pip install --upgrade yt-dlp
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        echo "yt-dlp version: $(yt-dlp --version)" && node --version
+
+    - name: Setup Cookies
+      env:
+        COOKIES_B64: ${{ secrets.YOUTUBE_COOKIES_BASE64 }}
+        COOKIES_RAW: ${{ secrets.YOUTUBE_COOKIES }}
+      run: |
+        if [ -n "$COOKIES_B64" ]; then
+          echo "$COOKIES_B64" | base64 -d > cookies.txt
+          echo "cookies.txt from BASE64 ($(wc -l < cookies.txt) lines)"
+        elif [ -n "$COOKIES_RAW" ]; then
+          echo "$COOKIES_RAW" > cookies.txt
+          echo "cookies.txt from RAW ($(wc -l < cookies.txt) lines)"
+        else
+          echo "NO COOKIE SECRET SET"
+        fi
+
+    - name: Run availability check only (no stream)
+      env:
+        YOUTUBE_URL: ${{ secrets.YOUTUBE_URL }}
+      run: |
+        set +e
+        {
+          echo "===== DIAGNOSTIC $(date -u) ====="
+          echo "YOUTUBE_URL secret: $([ -n "$YOUTUBE_URL" ] && echo SET || echo MISSING)"
+          if [ -f cookies.txt ]; then echo "cookies.txt present: yes ($(wc -c < cookies.txt) bytes)"; else echo "cookies.txt present: no"; fi
+          URL="${YOUTUBE_URL:-$(python3 -c "import json;print(json.load(open('config.json'))['youtube_channel_url'])")}"
+          echo "Checking URL: $URL"
+          echo "--- yt-dlp attempt 1: android,web clients ---"
+          yt-dlp --js-runtimes node --dump-json --no-download \
+            --extractor-args 'youtube:player_client=android,web' \
+            --user-agent 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36' \
+            --no-check-certificates $([ -f cookies.txt ] && echo '--cookies cookies.txt') "$URL" > /tmp/out.json 2>/tmp/err.txt
+          RC=$?
+          echo "exit code: $RC"
+          echo "--- stderr ---"; cat /tmp/err.txt
+          if [ $RC -eq 0 ]; then
+            echo "--- metadata ---"
+            python3 -c "import json;d=json.load(open('/tmp/out.json'));print('title:',d.get('title'));print('is_live:',d.get('is_live'));print('duration:',d.get('duration'));print('release_timestamp:',d.get('release_timestamp'));print('live_status:',d.get('live_status'))"
+          fi
+          echo "--- yt-dlp attempt 2: default clients, no cookies env quirks ---"
+          yt-dlp --dump-json --no-download "$URL" > /tmp/out2.json 2>/tmp/err2.txt
+          echo "exit code: $?"
+          echo "--- stderr ---"; cat /tmp/err2.txt
+        } > diagnostics.txt 2>&1
+        git config user.name "diag-bot"
+        git config user.email "diag@users.noreply.github.com"
+        git add diagnostics.txt
+        git commit -m "diag: availability check report [skip ci]"
+        git push origin HEAD:$GITHUB_REF_NAME
